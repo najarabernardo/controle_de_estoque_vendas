@@ -1,0 +1,140 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{left=3cm, right=2cm, top=3cm, bottom=2cm}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny\color{gray}
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \textbf{UNIVERSIDADE FEDERAL DO RIO GRANDE DO NORTE} \\
+  \textbf{Bacharelado em Sistemas de Informação} \\
+  \textbf{Disciplina: Algoritmos e Programação} \\
+  \vspace{4cm}
+  {\Large \textbf{Controle de Estoque / Vendas}} \\
+  \vspace{0.5cm}
+  Relatório Técnico -- Trabalho Individual Avaliativo \\
+  \vspace{5cm}
+  \textbf{Najara Oliveira Bernardo} \\
+  Matrícula: 20260013643 \\
+  \vfill
+  Caicó -- RN \\
+  2026
+\end{titlepage}
+
+\begin{center}
+  \textbf{Najara Oliveira Bernardo} \\
+  \vspace{3cm}
+  {\Large \textbf{Controle de Estoque / Vendas}} \\
+  \vspace{1cm}
+  \parbox{0.75\textwidth}{Relatório técnico apresentado à disciplina de Algoritmos e Programação como requisito avaliativo referente ao projeto Controle de Estoque / Vendas.}
+  \vfill
+  Caicó -- RN \\
+  2026
+\end{center}
+\newpage
+
+\begin{abstract}
+Este trabalho apresenta o desenvolvimento de um sistema de Controle de Estoque e Vendas implementado em linguagem Python, estruturado de forma modular em quatro arquivos principais (\texttt{main.py}, \texttt{estoque.py}, \texttt{vendas.py} e \texttt{relatorios.py}). O sistema contempla manipulação de listas paralelas, percurso de matriz por laço duplo, operações com cadeias de caracteres (strings), validação de entradas do usuário, funções com retorno e procedimentos sem retorno.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\chapter{Introdução}
+\section{Contextualização}
+O controle adequado de estoque e vendas é fundamental para evitar rupturas de itens e facilitar o acompanhamento financeiro básico de operações comerciais. A automatização dessas rotinas por meio de algoritmos estruturados reduz falhas manuais e garante consistência nas informações registradas.
+
+\section{Objetivo Geral}
+Desenvolver um programa modularizado em Python para controle de estoque e registro de vendas, aplicando os conceitos fundamentais de algoritmos e programação.
+
+\section{Objetivos Específicos}
+\begin{itemize}
+  \item Cadastrar, buscar, remover e ordenar produtos em ordem alfabética pelo nome;
+  \item Registrar vendas com validação de disponibilidade, atualização automática do estoque e armazenamento em matriz;
+  \item Gerar relatório consolidado de vendas utilizando laço duplo sobre a matriz;
+  \item Emitir alertas de estoque baixo e validar todas as entradas numéricas e textuais do usuário.
+\end{itemize}
+
+\chapter{Metodologia}
+O projeto foi desenvolvido na linguagem Python 3, utilizando organização modular dividida por responsabilidades em quatro arquivos: \texttt{main.py} (interface de menu e fluxo principal), \texttt{estoque.py} (estruturas de produtos, validações e manutenção), \texttt{vendas.py} (processamento de vendas e matriz de registros) e \texttt{relatorios.py} (exibição do estoque e faturamento). O controle de versão e hospedagem foram realizados via GitHub.
+
+\chapter{Modelagem dos Dados}
+\section{Vetores/Listas}
+Foram utilizadas quatro listas paralelas no módulo \texttt{estoque.py}: \texttt{codigos}, \texttt{nomes}, \texttt{precos} e \texttt{quantidades}. O mesmo índice \texttt{i} relaciona todos os atributos de um mesmo produto, permitindo operações sincronizadas de inserção (\texttt{append}), busca linear, remoção (\texttt{pop}) e ordenação (\textit{Bubble Sort}).
+
+\section{Matriz}
+No módulo \texttt{vendas.py}, a estrutura \texttt{matriz\_vendas} foi modelada como uma lista de listas, na qual cada linha representa uma venda realizada e possui três colunas: índice do produto vendido (coluna 0), quantidade vendida (coluna 1) e valor subtotal da operação (coluna 2).
+
+\section{Cadeias de Caracteres (Strings)}
+As entradas textuais são tratadas com os métodos \texttt{.strip()} (remoção de espaços nas extremidades), \texttt{.upper()} (padronização de códigos), \texttt{.split()} e \texttt{.join()} (eliminação de espaços excedentes internos), \texttt{.title()} (capitalização dos nomes de produtos) e fatiamento \texttt{codigo[:3]} para extração de prefixo.
+
+\chapter{Desenvolvimento}
+\section{Módulo \texttt{estoque.py}}
+Responsável pela validação de inteiros e preços, busca por código e operações de manutenção das listas paralelas:
+
+\begin{lstlisting}
+def buscar_indice_por_codigo(codigo_busca):
+    # Padroniza a string de busca antes de comparar
+    codigo_limpo = codigo_busca.strip().upper()
+    for i in range(len(codigos)):
+        if codigos[i] == codigo_limpo:
+            return i
+    return -1
+\end{lstlisting}
+
+\section{Módulo \texttt{vendas.py}}
+Gerencia a baixa no estoque e o registro na matriz de vendas por meio da função com retorno \texttt{processar\_venda}:
+
+\begin{lstlisting}
+def processar_venda(indice_produto, qtd_vendida):
+    # Atualiza o estoque descontando a quantidade vendida
+    quantidades[indice_produto] -= qtd_vendida
+    # Calcula e retorna o valor total da venda
+    total = precos[indice_produto] * qtd_vendida
+    return total
+\end{lstlisting}
+
+\section{Módulo \texttt{relatorios.py}}
+Percorre a matriz de vendas com laço duplo para exibir cada registro e acumular o faturamento total:
+
+\begin{lstlisting}
+for linha in range(len(matriz_vendas)):
+    for coluna in range(len(matriz_vendas[linha])):
+        valor = matriz_vendas[linha][coluna]
+        if coluna == 2:
+            soma_geral += valor
+\end{lstlisting}
+
+\section{Módulo \texttt{main.py}}
+Centraliza o menu interativo em um laço contínuo (\texttt{while True}), direcionando cada opção válida ao respectivo módulo e tratando entradas fora do intervalo esperado.
+
+\chapter{Resultados e Discussão}
+Foram executados testes funcionais abrangendo: cadastro de múltiplos produtos, bloqueio de códigos duplicados, rejeição de textos e valores negativos em campos numéricos, tentativa de venda acima do estoque disponível, ordenação alfabética dos itens, remoção sincronizada e cálculo de faturamento na matriz. A modularização facilitou a depuração isolada de cada rotina antes da integração no \texttt{main.py}.
+
+\chapter{Conclusão}
+O sistema desenvolvido atendeu integralmente aos requisitos estabelecidos na disciplina, consolidando o uso integrado de listas, matrizes, manipulação de strings, funções, procedimentos, validação de entradas e modularização em Python.
+
+\chapter*{Referências}
+\addcontentsline{toc}{chapter}{Referências}
+PYTHON SOFTWARE FOUNDATION. \textbf{Python 3 Documentation}. Disponível em: https://docs.python.org/3/. Acesso em: 2 dez. 2026.
+
+\end{document}
