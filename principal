@@ -1,0 +1,53 @@
+from estoque import (
+    cadastrar_produto,
+    remover_produto,
+    ordenar_produtos_por_nome,
+    alerta_estoque_baixo,
+)
+from vendas import registrar_venda
+from relatorios import listar_estoque, relatorio_vendas_matriz
+
+
+def exibir_menu():
+    print("\n==========================================")
+    print("   CONTROLE DE ESTOQUE E VENDAS")
+    print("==========================================")
+    print("1 - Cadastrar produto")
+    print("2 - Listar estoque")
+    print("3 - Registrar venda")
+    print("4 - Relatório de vendas (matriz)")
+    print("5 - Alerta de estoque baixo")
+    print("6 - Remover produto")
+    print("7 - Ordenar produtos por nome (A-Z)")
+    print("0 - Sair")
+    print("==========================================")
+
+
+def main():
+    while True:
+        exibir_menu()
+        opcao = input("Escolha uma opção: ").strip()
+
+        if opcao == "1":
+            cadastrar_produto()
+        elif opcao == "2":
+            listar_estoque()
+        elif opcao == "3":
+            registrar_venda()
+        elif opcao == "4":
+            relatorio_vendas_matriz()
+        elif opcao == "5":
+            alerta_estoque_baixo()
+        elif opcao == "6":
+            remover_produto()
+        elif opcao == "7":
+            ordenar_produtos_por_nome()
+        elif opcao == "0":
+            print("Encerrando o sistema. Até logo!")
+            break
+        else:
+            print("Opção inválida! Escolha um número do menu.")
+
+
+if __name__ == "__main__":
+    main()
