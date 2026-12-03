@@ -1,12 +1,212 @@
-from estoque import (
-    cadastrar_produto,
-    remover_produto,
-    ordenar_produtos_por_nome,
-    alerta_estoque_baixo,
-)
-from vendas import registrar_venda
-from relatorios import listar_estoque, relatorio_vendas_matriz
+# ==========================================
+# CONTROLE DE ESTOQUE E VENDAS
+# Aluna: Najara Oliveira Bernardo - Matrícula: 20260013643
+# ==========================================
 
+# Listas paralelas para armazenar os dados dos produtos
+codigos = []
+nomes = []
+precos = []
+quantidades = []
+
+# Matriz de vendas: cada linha é [indice_produto, quantidade_vendida, valor_total]
+matriz_vendas = []
+
+
+# --- FUNÇÕES COM RETORNO ---
+
+def ler_inteiro(mensagem, minimo=0):
+    while True:
+        entrada = input(mensagem).strip()
+        if entrada.isdigit():
+            valor = int(entrada)
+            if valor >= minimo:
+                return valor
+        print(f"Valor inválido! Digite um número inteiro maior ou igual a {minimo}.")
+
+
+def ler_preco(mensagem):
+    while True:
+        entrada = input(mensagem).strip().replace(",", ".")
+        try:
+            valor = float(entrada)
+            if valor > 0:
+                return valor
+        except ValueError:
+            pass
+        print("Preço inválido! Digite um valor maior que zero (ex.: 19.90).")
+
+
+def buscar_indice_por_codigo(codigo_busca):
+    codigo_limpo = codigo_busca.strip().upper()
+    for i in range(len(codigos)):
+        if codigos[i] == codigo_limpo:
+            return i
+    return -1
+
+
+def processar_venda(indice_produto, qtd_vendida):
+    quantidades[indice_produto] -= qtd_vendida
+    total = precos[indice_produto] * qtd_vendida
+    return total
+
+
+# --- PROCEDIMENTOS (SEM RETORNO) ---
+
+def cadastrar_produto():
+    print("\n--- CADASTRO DE PRODUTO ---")
+    while True:
+        codigo = input("Código do produto (ex.: PRD-001): ").strip().upper()
+        if len(codigo) < 3:
+            print("O código deve ter pelo menos 3 caracteres.")
+            continue
+        if buscar_indice_por_codigo(codigo) != -1:
+            print("Esse código já está cadastrado! Tente outro.")
+            continue
+        break
+
+    while True:
+        nome = " ".join(input("Nome do produto: ").strip().split()).title()
+        if len(nome) >= 2:
+            break
+        print("Digite um nome válido com pelo menos 2 caracteres.")
+
+    preco = ler_preco("Preço unitário (R$): ")
+    qtd = ler_inteiro("Quantidade inicial em estoque: ", minimo=0)
+
+    codigos.append(codigo)
+    nomes.append(nome)
+    precos.append(preco)
+    quantidades.append(qtd)
+
+    prefixo = codigo[:3]
+    print(f"Produto '{nome}' ({codigo} | prefixo {prefixo}) cadastrado com sucesso!")
+
+
+def remover_produto():
+    print("\n--- REMOVER PRODUTO ---")
+    if len(codigos) == 0:
+        print("Nenhum produto cadastrado para remover.")
+        return
+
+    codigo = input("Digite o código do produto a remover: ")
+    pos = buscar_indice_por_codigo(codigo)
+
+    if pos == -1:
+        print("Produto não encontrado.")
+        return
+
+    removido_nome = nomes.pop(pos)
+    codigos.pop(pos)
+    precos.pop(pos)
+    quantidades.pop(pos)
+    print(f"Produto '{removido_nome}' removido com sucesso!")
+
+
+def ordenar_produtos_por_nome():
+    print("\n--- ORDENAR PRODUTOS POR NOME (A-Z) ---")
+    n = len(nomes)
+    if n < 2:
+        print("Cadastre pelo menos 2 produtos para ordenar.")
+        return
+
+    for i in range(n - 1):
+        for j in range(n - 1 - i):
+            if nomes[j].lower() > nomes[j + 1].lower():
+                nomes[j], nomes[j + 1] = nomes[j + 1], nomes[j]
+                codigos[j], codigos[j + 1] = codigos[j + 1], codigos[j]
+                precos[j], precos[j + 1] = precos[j + 1], precos[j]
+                quantidades[j], quantidades[j + 1] = quantidades[j + 1], quantidades[j]
+
+    print("Produtos ordenados alfabeticamente com sucesso!")
+
+
+def alerta_estoque_baixo(limite=5):
+    limite_valido = ler_inteiro(f"Informe o limite de estoque baixo (padrão {limite}): ", minimo=0)
+    print(f"\n--- ALERTA DE ESTOQUE BAIXO (<= {limite_valido} un.) ---")
+    encontrou = False
+
+    for i in range(len(codigos)):
+        if quantidades[i] <= limite_valido:
+            print(f"[{codigos[i]}] {nomes[i]} -> Restam {quantidades[i]} un. (R$ {precos[i]:.2f})")
+            encontrou = True
+
+    if not encontrou:
+        print("Nenhum produto com estoque baixo no momento.")
+
+
+def registrar_venda():
+    print("\n--- REGISTRAR VENDA ---")
+    if len(codigos) == 0:
+        print("Não há produtos cadastrados para vender.")
+        return
+
+    codigo = input("Código do produto vendido: ")
+    pos = buscar_indice_por_codigo(codigo)
+
+    if pos == -1:
+        print("Produto não encontrado!")
+        return
+
+    print(f"Produto: {nomes[pos]} | Preço: R$ {precos[pos]:.2f} | Disponível: {quantidades[pos]}")
+
+    if quantidades[pos] == 0:
+        print("Produto sem estoque disponível!")
+        return
+
+    while True:
+        qtd = ler_inteiro("Quantidade vendida: ", minimo=1)
+        if qtd <= quantidades[pos]:
+            break
+        print(f"Quantidade indisponível! Máximo em estoque: {quantidades[pos]}.")
+
+    total_venda = processar_venda(pos, qtd)
+    matriz_vendas.append([pos, qtd, total_venda])
+
+    print(f"Venda registrada! {qtd}x {nomes[pos]} = R$ {total_venda:.2f}")
+    print(f"Novo estoque de {nomes[pos]}: {quantidades[pos]} unidades.")
+
+
+def listar_estoque():
+    print("\n--- ESTOQUE ATUAL ---")
+    if len(codigos) == 0:
+        print("Estoque vazio.")
+        return
+
+    for i in range(len(codigos)):
+        total_item = precos[i] * quantidades[i]
+        print(
+            f"{i + 1}. [{codigos[i]}] {nomes[i]} | "
+            f"Qtd: {quantidades[i]} | Unit: R$ {precos[i]:.2f} | "
+            f"Total em estoque: R$ {total_item:.2f}"
+        )
+
+
+def relatorio_vendas_matriz():
+    print("\n--- RELATÓRIO DE VENDAS (MATRIZ) ---")
+    if len(matriz_vendas) == 0:
+        print("Nenhuma venda registrada até o momento.")
+        return
+
+    soma_geral = 0.0
+
+    for linha in range(len(matriz_vendas)):
+        print(f"Venda #{linha + 1}:")
+        for coluna in range(len(matriz_vendas[linha])):
+            valor = matriz_vendas[linha][coluna]
+            if coluna == 0:
+                idx_prod = int(valor)
+                print(f"  - Produto: {nomes[idx_prod]} ({codigos[idx_prod]})")
+            elif coluna == 1:
+                print(f"  - Quantidade: {int(valor)} un.")
+            elif coluna == 2:
+                print(f"  - Subtotal: R$ {valor:.2f}")
+                soma_geral += valor
+
+    print(f"\nFaturamento total das vendas: R$ {soma_geral:.2f}")
+
+
+# --- MENU PRINCIPAL ---
 
 def exibir_menu():
     print("\n==========================================")
@@ -49,5 +249,4 @@ def main():
             print("Opção inválida! Escolha um número do menu.")
 
 
-if __name__ == "__main__":
-    main()
+main()
