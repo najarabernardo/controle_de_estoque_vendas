@@ -1,0 +1,41 @@
+from estoque import codigos, nomes, precos, quantidades
+from vendas import matriz_vendas
+
+
+def listar_estoque():
+    print("\n--- ESTOQUE ATUAL ---")
+    if len(codigos) == 0:
+        print("Estoque vazio.")
+        return
+
+    for i in range(len(codigos)):
+        total_item = precos[i] * quantidades[i]
+        print(
+            f"{i + 1}. [{codigos[i]}] {nomes[i]} | "
+            f"Qtd: {quantidades[i]} | Unit: R$ {precos[i]:.2f} | "
+            f"Total em estoque: R$ {total_item:.2f}"
+        )
+
+
+def relatorio_vendas_matriz():
+    print("\n--- RELATÓRIO DE VENDAS (MATRIZ) ---")
+    if len(matriz_vendas) == 0:
+        print("Nenhuma venda registrada até o momento.")
+        return
+
+    soma_geral = 0.0
+
+    for linha in range(len(matriz_vendas)):
+        print(f"Venda #{linha + 1}:")
+        for coluna in range(len(matriz_vendas[linha])):
+            valor = matriz_vendas[linha][coluna]
+            if coluna == 0:
+                idx_prod = int(valor)
+                print(f"  - Produto: {nomes[idx_prod]} ({codigos[idx_prod]})")
+            elif coluna == 1:
+                print(f"  - Quantidade: {int(valor)} un.")
+            elif coluna == 2:
+                print(f"  - Subtotal: R$ {valor:.2f}")
+                soma_geral += valor
+
+    print(f"\nFaturamento total das vendas: R$ {soma_geral:.2f}")
