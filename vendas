@@ -1,0 +1,48 @@
+from estoque import (
+    codigos,
+    nomes,
+    precos,
+    quantidades,
+    buscar_indice_por_codigo,
+    ler_inteiro,
+)
+
+matriz_vendas = []
+
+
+def processar_venda(indice_produto, qtd_vendida):
+    quantidades[indice_produto] -= qtd_vendida
+    total = precos[indice_produto] * qtd_vendida
+    return total
+
+
+def registrar_venda():
+    print("\n--- REGISTRAR VENDA ---")
+    if len(codigos) == 0:
+        print("Não há produtos cadastrados para vender.")
+        return
+
+    codigo = input("Código do produto vendido: ")
+    pos = buscar_indice_por_codigo(codigo)
+
+    if pos == -1:
+        print("Produto não encontrado!")
+        return
+
+    print(f"Produto: {nomes[pos]} | Preço: R$ {precos[pos]:.2f} | Disponível: {quantidades[pos]}")
+
+    if quantidades[pos] == 0:
+        print("Produto sem estoque disponível!")
+        return
+
+    while True:
+        qtd = ler_inteiro("Quantidade vendida: ", minimo=1)
+        if qtd <= quantidades[pos]:
+            break
+        print(f"Quantidade indisponível! Máximo em estoque: {quantidades[pos]}.")
+
+    total_venda = processar_venda(pos, qtd)
+    matriz_vendas.append([pos, qtd, total_venda])
+
+    print(f"Venda registrada! {qtd}x {nomes[pos]} = R$ {total_venda:.2f}")
+    print(f"Novo estoque de {nomes[pos]}: {quantidades[pos]} unidades.")
