@@ -1,19 +1,15 @@
-# ==========================================
-# CONTROLE DE ESTOQUE E VENDAS
-# Aluna: Najara Oliveira Bernardo - Matrícula: 20260013643
-# ==========================================
 
-# Listas paralelas para armazenar os dados dos produtos
+# CONTROLE DE ESTOQUE E VENDAS
+
+
 codigos = []
 nomes = []
 precos = []
 quantidades = []
 
-# Matriz de vendas: cada linha é [indice_produto, quantidade_vendida, valor_total]
+
 matriz_vendas = []
 
-
-# --- FUNÇÕES COM RETORNO ---
 
 def ler_inteiro(mensagem, minimo=0):
     while True:
@@ -50,8 +46,6 @@ def processar_venda(indice_produto, qtd_vendida):
     total = precos[indice_produto] * qtd_vendida
     return total
 
-
-# --- PROCEDIMENTOS (SEM RETORNO) ---
 
 def cadastrar_produto():
     print("\n--- CADASTRO DE PRODUTO ---")
@@ -205,8 +199,6 @@ def relatorio_vendas_matriz():
 
     print(f"\nFaturamento total das vendas: R$ {soma_geral:.2f}")
 
-
-# --- MENU PRINCIPAL ---
 
 def exibir_menu():
     print("\n==========================================")
